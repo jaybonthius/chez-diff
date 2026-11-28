@@ -83,8 +83,6 @@
                         (backtrack (cons (frontier d) trace) d n m))
                    (diagonal (fx+ k 2) (fx+ work 1 (fx- x x0)))))])))))
 
-  ;; The step into (x, y) on diagonal k came down (an insertion) or across
-  ;; (a deletion) from the previous frontier, then along the diagonal.
   (define (backtrack trace d x y)
     (define (diagonal-pairs x y stop-x kept)
       (if (fx> x stop-x)
