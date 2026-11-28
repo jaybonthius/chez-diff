@@ -42,8 +42,6 @@
                                    (append kept (list (cons a-end b-end))))))]
         [else (list (make-hunk prefix a-end prefix b-end))])))
 
-  ;; Each gap between two kept pairs that are not next to each other on
-  ;; both sides is a hunk.
   (define (hunks-between kept)
     (let loop ([kept kept] [hunks '()])
       (if (null? (cdr kept))
@@ -54,11 +52,9 @@
                       hunks
                       (cons (make-hunk (fx+ i 1) i2 (fx+ j 1) j2) hunks)))))))
 
-  ;; The pairs (i . j) of a[a0, a1) and b[b0, b1) that a shortest edit
-  ;; script keeps, in order (Myers 1986, "An O(ND) difference algorithm and
-  ;; its variations"), or #f once more than limit steps have been taken.
-  ;; The trace keeps each step's frontier, so memory grows with the square
-  ;; of the number of edits, which the limit bounds.
+  ;; Myers 1986, "An O(ND) difference algorithm and its variations". The
+  ;; trace keeps each step's frontier, so memory grows with the square of
+  ;; the number of edits, which the limit bounds.
   (define (matching-pairs a b same? a0 a1 b0 b1 limit)
     (let* ([n (fx- a1 a0)]
            [m (fx- b1 b0)]
@@ -87,9 +83,8 @@
                         (backtrack (cons (frontier d) trace) d n m))
                    (diagonal (fx+ k 2) (fx+ work 1 (fx- x x0)))))])))))
 
-  ;; Walks the trace back from the ends to the pairs kept. The step into
-  ;; (x, y) on diagonal k came down (an insertion) or across (a deletion)
-  ;; from the previous frontier, then along the diagonal.
+  ;; The step into (x, y) on diagonal k came down (an insertion) or across
+  ;; (a deletion) from the previous frontier, then along the diagonal.
   (define (backtrack trace d x y)
     (define (diagonal-pairs x y stop-x kept)
       (if (fx> x stop-x)
